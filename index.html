@@ -279,8 +279,6 @@ pull.onpointermove = e => { if (y0 === null || opened) return; const d = Math.ma
 const done = () => { y0 = null; pull.style.transition = 'transform .5s cubic-bezier(.3,2,.5,1)'; pull.style.transform = ''; open(); };
 pull.onpointerup = pull.onpointercancel = () => { if (y0 !== null) { y0 = null; pull.style.transform = ''; } };
 pull.onclick = () => { if (!opened) done(); };
-// iPhone आवाज़ तभी चलाता है जब उँगली उठे, इसलिए उस समय फिर से चालू करें
-for (const e of ['pointerup', 'touchend', 'click']) addEventListener(e, () => { if (on && ac?.state !== 'running') ac?.resume(); }, true);
 
 for (let i = 0; i < 14; i++) {
   const p = document.createElement('i'), sec = 10 + Math.random() * 8; p.className = 'petal';
@@ -320,113 +318,19 @@ const tick = () => {
 };
 tick(); setInterval(tick, 1000);
 
-// अपने पास गीत की वैध MP3 फ़ाइल हो तो उसे इसी फ़ोल्डर में रखें और नाम यहाँ लिखें, जैसे 'song.mp3'
-const SONG_FILE = '';
-const song = SONG_FILE && Object.assign(new Audio(SONG_FILE), {loop: true, volume: .7});
-
-// संगीत: मौलिक रूमानी धुन (बाँसुरी, वायलिन, संतूर, तबला और हल्का तानपूरा), ब्राउज़र में ही बनता है
-let ac, out, reed, breath, shake, timer, on = false, next = 0, step = 0, barAt = 0, bar = 0;
-const SA = 174.61, BEAT = .37, cache = {};
-// [स्वर (सा से दूरी), मात्रा], null = विराम; हर पंक्ति में छह-छह मात्रा के चार खंड
-const tune = [[4,3],[7,2],[5,1], [4,4],[0,2], [0,1],[5,2],[9,3], [7,5],[null,1],
-  [7,2],[12,3],[11,1], [11,2],[7,4], [9,2],[7,1],[5,2],[4,1], [2,5],[null,1],
-  [4,2],[9,3],[11,1], [12,4],[9,2], [9,2],[5,1],[14,2],[12,1], [11,5],[null,1],
-  [12,2],[9,2],[5,2], [7,2],[5,1],[2,3], [4,2],[2,1],[0,3], [0,4],[null,2],
-  [null,24]];
-const I = [0,4,7], II = [2,5,9], III = [4,7,11], IV = [5,9,12], V = [2,7,11], VI = [0,4,9];
-const chords = [I,VI,IV,V, I,III,IV,V, VI,IV,II,V, IV,V,I,I, I,VI,IV,V], roots = new Map([[I,-12],[II,-10],[III,-8],[IV,-7],[V,-5],[VI,-3]]);
-const string = f => cache[f] ??= (() => {
-  const r = ac.sampleRate, b = ac.createBuffer(1, r * 2.6, r), d = b.getChannelData(0), n = Math.round(r / f - .5);
-  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
-  for (let k = 0; k < 2; k++) for (let i = 1; i < n; i++) d[i] = (d[i] + d[i - 1]) / 2;
-  for (let i = n + 1; i < d.length; i++) d[i] = (d[i - n] + d[i - n - 1]) * .4985;
-  for (let i = 0; i < 4000; i++) d[d.length - 1 - i] *= i / 4000;
-  return {b, rate: f * (n + .5) / r};
-})();
-const pluck = (semi, at, vol) => {
-  const s = ac.createBufferSource(), g = ac.createGain(), w = string(SA * 2 ** (semi / 12));
-  s.buffer = w.b; s.playbackRate.value = w.rate; g.gain.value = vol; s.connect(g).connect(out); s.start(at);
-};
-// बाँसुरी: नरम स्वर, हल्की साँस और मींड
-const makeFlute = () => {
-  const amp = [0, 1, .3, .13, .05, .02];
-  reed = ac.createOscillator(); reed.setPeriodicWave(ac.createPeriodicWave(new Float32Array(amp.length), new Float32Array(amp)));
-  reed.frequency.value = SA * 2;
-  breath = ac.createGain(); breath.gain.value = 0;
-  const soft = Object.assign(ac.createBiquadFilter(), {type: 'lowpass'}); soft.frequency.value = 2600;
-  const lfo = ac.createOscillator(); shake = ac.createGain(); lfo.frequency.value = 4.7; shake.gain.value = 0;
-  lfo.connect(shake).connect(reed.detune);
-  const nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-  const air = ac.createBufferSource(), band = Object.assign(ac.createBiquadFilter(), {type: 'bandpass'}), ag = ac.createGain();
-  air.buffer = nb; air.loop = true; band.frequency.value = 1700; band.Q.value = .8; ag.gain.value = .05;
-  air.connect(band).connect(ag).connect(breath);
-  reed.connect(soft).connect(breath).connect(out); reed.start(); lfo.start(); air.start();
-};
-const blow = (semi, at, beats) => {
-  const g = breath.gain, end = at + beats * BEAT, fresh = tune[(step - 2 + tune.length) % tune.length][0] === null;
-  reed.frequency.setTargetAtTime(2 * SA * 2 ** (semi / 12), at - .03, fresh ? .005 : .045);
-  g.setTargetAtTime(.24, at, fresh ? .1 : .06); g.setTargetAtTime(beats > 2 ? .36 : .3, at + .15, .22);
-  shake.gain.setTargetAtTime(2, at, .05);
-  if (beats > 2) shake.gain.setTargetAtTime(14, at + .4, .3);
-  g.setTargetAtTime(tune[step % tune.length][0] === null ? 0 : .2, end - .14, .07);
-};
-// वायलिन: हर सुर पर दो हल्के बेसुरे तार, धीरे उठते और ढलते हुए
-let bows, skin;
-const bow = (semi, at, len, vol) => {
-  const g = ac.createGain(); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + Math.min(.5, len * .35));
-  g.gain.setValueAtTime(vol, at + len * .8); g.gain.linearRampToValueAtTime(0, at + len + .3); g.connect(bows);
-  for (const c of [-7, 6]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = SA * 2 ** (semi / 12); o.detune.value = c; o.connect(g); o.start(at); o.stop(at + len + .35); }
-};
-// तबला, दादरा: धा धिं ना | धा तिं ना
-const hit = (f, to, at, len, vol) => {
-  const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(f, at); o.frequency.exponentialRampToValueAtTime(to, at + len * .6);
-  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + .004); g.gain.exponentialRampToValueAtTime(.001, at + len); o.connect(g).connect(skin); o.start(at); o.stop(at + len + .02);
-};
-const tabla = at => [1, .6, .75, .8, .5, .7].forEach((v, i) => {
-  const t = at + i * BEAT;
-  if (i < 2 || i === 3) hit(98, 74, t, .42, .5 * v);
-  hit(SA * 2, SA * 2 - 2, t, i % 3 === 1 ? .28 : .14, .2 * v); hit(SA * 4.02, SA * 4, t, .07, .13 * v);
-});
-const lead = [[[7,6]], [[9,4],[7,2]], [[12,4],[9,2]], [[11,3],[7,3]]]; // बीच में वायलिन की अपनी धुन
-const strum = at => {
-  const c = chords[bar % chords.length], notes = [...c, c[0] + 12], solo = bar % chords.length > 15;
-  pluck(roots.get(c), at, .6); if (bar % 2 === 0) pluck(-12, at + BEAT * 3, .22); // तानपूरा
-  [0, 1, 2, 3, 2, 1].forEach((k, i) => pluck(notes[k] + 12, at + i * BEAT, (i ? .3 : .42) * (solo ? 1.5 : 1)));
-  if (solo) [3, 2].forEach((k, i) => { for (let j = 0; j < 4; j++) pluck(notes[k] + 12, at + (3 + i) * BEAT + j * BEAT / 4, .2); }); // संतूर की झनकार
-  c.forEach(n => bow(n, at, BEAT * 6, .035));
-  tabla(at);
-  if (solo) { let t = at; for (const [n, b] of lead[bar % chords.length - 16]) { bow(n + 12, t, b * BEAT, .1); t += b * BEAT; } }
-  bar++;
-};
-const plan = () => {
-  if (next < ac.currentTime) { step = bar = 0; barAt = ac.currentTime + .4; next = barAt + 12 * BEAT; bar = 18; }
-  while (next < ac.currentTime + .8) {
-    const [semi, beats] = tune[step++ % tune.length];
-    if (semi !== null) blow(semi, next, beats);
-    next += beats * BEAT;
-  }
-  while (barAt < ac.currentTime + .8) { strum(barAt); barAt += BEAT * 6; }
-};
-function play() {
-  if (song) { on = true; labels(); song.play().catch(() => { on = false; labels(); }); return; }
-  try {
-    if (!ac) {
-      ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); out.gain.value = .35;
-      const echo = ac.createDelay(1), fb = ac.createGain(); echo.delayTime.value = .27; fb.gain.value = .28;
-      out.connect(ac.destination); out.connect(echo); echo.connect(fb); fb.connect(echo); fb.connect(ac.destination); makeFlute();
-      bows = Object.assign(ac.createBiquadFilter(), {type: 'lowpass'}); bows.frequency.value = 1900; bows.connect(out);
-      skin = ac.createGain(); skin.gain.value = .28; skin.connect(ac.destination);
-    }
-    ac.resume(); clearInterval(timer); plan(); timer = setInterval(plan, 250); on = true;
-  } catch { on = false; }
-  labels();
-}
-const stop = () => { if (song) song.pause(); clearInterval(timer); ac?.suspend(); };
-const mute = () => { on = false; stop(); labels(); };
-
+// संगीत: मौलिक धुन, music.wav में। फ़ाइल इसलिए कि iPhone का साइलेंट बटन इसे बंद न करे
+const sound = Object.assign(new Audio('music.wav'), {loop: true, preload: 'auto'});
+let on = false, want = true; // on = बज रहा है, want = मेहमान ने बंद नहीं किया
+const play = () => { want = true; return sound.play().catch(() => {}); };
+const stop = () => sound.pause();
+const mute = () => { want = false; stop(); };
+for (const e of ['play', 'pause']) sound.addEventListener(e, () => { on = !sound.paused; labels(); });
 $('music').onclick = () => on ? mute() : play();
-document.addEventListener('visibilitychange', () => { if (on) document.hidden ? stop() : play(); });
 setLang(location.hash === '#en' ? 'en' : 'hi');
+document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else if (want) play(); });
+// पेज खुलते ही बजाएँ; फ़ोन रोके तो स्क्रीन पर पहली छुअन के साथ शुरू हो जाए
+for (const e of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(e, ev => { if (want && sound.paused && !ev.target.closest?.('#music,#tune')) play(); }, true);
+play();
 }
 </script>
 </body>

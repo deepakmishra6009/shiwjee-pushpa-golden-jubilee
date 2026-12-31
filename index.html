@@ -45,10 +45,6 @@ html[lang=en] .title h1{line-height:1.15;margin:6px 0}
 .met .mum,.met .dad{transform:translateX(42px)}
 .close .mum,.close .dad{transform:translateX(0)}
 .ec{display:none}.met .ec,.close .ec{display:inline}.met .eo,.close .eo{display:none}
-#pull{position:absolute;left:50%;top:calc(41svh + min(94%,451px,62svh)*.44);width:88px;margin-left:-44px;padding:0;border:0;background:none;cursor:grab;touch-action:none;z-index:3}
-#pull svg{width:88px;height:112px}
-#pull .in{animation:beat 1.8s infinite ease-in-out;transform-origin:0 0}
-@keyframes beat{0%,60%,100%{transform:scale(1)}30%{transform:scale(1.13)}}
 .ask{position:absolute;left:0;right:0;top:calc(41svh + min(94%,451px,62svh)*.44 + 112px);font-weight:600;font-size:19px;color:var(--rose);transition:opacity .4s;z-index:2}
 .ask svg{width:22px;margin:0 auto;animation:dip 1.6s infinite ease-in-out}
 @keyframes dip{50%{transform:translateY(5px)}}
@@ -141,10 +137,11 @@ summary::-webkit-details-marker{display:none}
 .nopetals .petal{display:none}
 
 /* पोस्टर जैसा रूप: झूले पर दंपति, पोस्टर और कार्यक्रमों के चित्र */
-#gate .stage{--w:min(100vw,460px,calc((100svh - 196px)*.65));width:var(--w)}
-.jh{position:absolute;left:0;top:0;width:100%;height:auto;transform-origin:50% 0;animation:sway 7s infinite ease-in-out;-webkit-mask:linear-gradient(90deg,#0000,#000 5%,#000 95%,#0000);mask:linear-gradient(90deg,#0000,#000 5%,#000 95%,#0000);user-select:none;-webkit-user-drag:none}
-@keyframes sway{0%,100%{transform:rotate(-.6deg)}50%{transform:rotate(.6deg)}}
-.title,#love,#gdev{z-index:1}
+#gate .stage{--w:min(94vw,460px,calc((100svh - 150px)*.65));width:var(--w)}
+#push{position:absolute;left:0;top:calc(var(--w)*-.3077);width:100%;padding:0;border:0;background:none;display:block;cursor:grab;touch-action:none;transform-origin:50% 0;will-change:transform;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+#push:active{cursor:grabbing}#push img{display:block;width:100%;height:auto;pointer-events:none}
+.dy{position:absolute;z-index:1;top:calc(var(--w)*1.369);width:8.5%;height:auto;pointer-events:none}.dy.l{left:2.8%}.dy.r{right:3.6%}
+.title,#love,#gdev{z-index:1;pointer-events:none}
 .title{inset:0 19% auto;height:calc(var(--w)*.7);padding:0;display:grid;align-content:center}
 .title .logo{width:calc(var(--w)*.13)}
 .title .rule{font-size:calc(var(--w)*.046);gap:8px}.title .rule::before,.title .rule::after{width:20px}
@@ -154,10 +151,9 @@ html[lang=en] .title h1{font-size:calc(var(--w)*.083)}
 .title .d{font-size:max(15px,calc(var(--w)*.044))}
 #love,#gdev{top:0;height:calc(var(--w)*.7)}
 .gan{height:calc(var(--w)*.48);width:calc(var(--w)*.377)}#gdev p{margin-top:8px;font-size:calc(var(--w)*.05)}
-#pull{top:calc(var(--w)*1.538 - 26px)}#pull svg{height:100px;width:79px;margin:auto}
-.ask{top:calc(var(--w)*1.538 + 76px);line-height:1.4}
+.ask{top:calc(var(--w)*1.5 + 4px);line-height:1.4;pointer-events:none}.ask svg{width:58px;height:20px;margin:0 auto 2px;animation:nudge 2.4s infinite ease-in-out}
+@keyframes nudge{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
 #gate .lang{bottom:12px}
-@media(max-height:700px){.ask svg{display:none}}
 .names{padding:14px 0 92px;gap:14px;align-content:start;min-height:0}
 .names .poster{display:block;width:min(100% - 28px,520px,calc((100svh - 366px)*.75));height:auto;border-radius:14px;box-shadow:0 0 0 1.5px #dcb873}
 @media(min-width:900px){.names{grid-template-columns:auto auto;min-height:100svh;align-content:center;align-items:center;justify-content:center;gap:70px;padding:30px}.names .poster{width:auto;height:min(94svh,800px)}}
@@ -185,9 +181,9 @@ html[lang=en] .title h1{font-size:calc(var(--w)*.083)}
 <path d="M-28-52q9-9 18 0M10-52q9-9 18 0" fill="none" stroke="#4a2430" stroke-width="3.6" stroke-linecap="round"/><path d="M-9-76Q0-68 9-76M-7-82Q0-75 7-82" fill="none" stroke="#fffaf0" stroke-width="3"/><path d="M0-90v20" stroke="#c4001f" stroke-width="5" stroke-linecap="round"/>
 <path d="M-42-84C-34-108-20-108-18-126-8-128-6-146 0-160 6-146 8-128 18-126 20-108 34-108 42-84 20-98-20-98-42-84Z" fill="url(#gd)" stroke="#a8691c"/><circle cy="-116" r="7" fill="#d6447c"/><circle cx="-24" cy="-100" r="3.5" fill="#fffaf0"/><circle cx="24" cy="-100" r="3.5" fill="#fffaf0"/>
 <path d="M58 30V6M50 8h16" stroke="#cf6f69" stroke-width="0"/><circle cx="-66" cy="52" r="10" fill="#f0b63f"/><circle cx="-66" cy="48" r="3" fill="#fff0c9"/><path d="M62 58V34M62 34q-9-2-9-11M62 34q9-2 9-11M62 36V20" fill="none" stroke="#c98a12" stroke-width="4" stroke-linecap="round"/><use href="#lotus" x="-95.0" y="-63.3" width="190" height="126.7" transform="translate(0 128) rotate(0)"/></svg><p lang="hi">॥ श्री गणेशाय नमः ॥</p></div>
-<img class="jh" src="jhoola.jpg" width="780" height="1200" alt="" fetchpriority="high">
-<button id="pull" type="button" aria-label="नन्हा दिल खींचकर निमंत्रण खोलें" data-en-label="Pull the little heart to open the invitation"><svg viewBox="-44 0 88 112"><path d="M0-60V46" stroke="#d9a38f" stroke-width="2.5" stroke-dasharray="5 3"/><g transform="translate(0 74)"><g class="in"><path d="M0 30C-44 0-40-34-18-34-8-34-2-28 0-20 2-28 8-34 18-34 40-34 44 0 0 30Z" fill="url(#hg)" stroke="#e3a939" stroke-width="4"/><path d="M-22-20q4-7 11-5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/></g></g></svg></button>
-<p class="ask"><span data-en="Pull the little heart">नन्हा दिल खींचिए</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M5 13l7 7 7-7"/></svg></p>
+<img class="dy l" src="diya.png" width="66" height="56" alt=""><img class="dy r" src="diya.png" width="66" height="56" alt="">
+<button id="push" type="button" aria-label="झूला झुलाकर निमंत्रण खोलें" data-en-label="Push the swing to open the invitation"><img src="swing.jpg" width="780" height="1440" alt="" fetchpriority="high" draggable="false"></button>
+<p class="ask"><svg viewBox="0 0 64 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7Q32 25 59 7M5 15V7h8M59 15V7h-8"/></svg><span data-en="Touch the swing">झूले को छूकर झुलाइए</span></p>
 <div class="lang" role="group" aria-label="भाषा / Language"><button type="button" data-lang="hi" lang="hi">हिन्दी</button><button type="button" data-lang="en" lang="en">English</button></div>
 </div>
 </div>
@@ -236,7 +232,7 @@ const $ = i => document.getElementById(i);
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const wait = ms => new Promise(r => setTimeout(r, calm ? Math.min(ms, 900) : ms));
 const tint = ['#f29a1f', '#ffc93c', '#c4242f', '#f7b733'];
-const main = $('main'), gate = $('gate'), pull = $('pull'), love = $('love');
+const main = $('main'), gate = $('gate'), push = $('push'), love = $('love');
 main.inert = $('ui').inert = true;
 
 // दिल के आकार में सजने वाली पंखुड़ियाँ
@@ -249,19 +245,29 @@ const shape = () => { const k = Math.min(love.clientHeight / 34, 9.5); bits.forE
 let opened = false;
 const open = async () => {
   if (opened) return; opened = true; play();
-  gate.classList.add('play'); await wait(250); gate.classList.add('met'); await wait(800);
+  gate.classList.add('play'); await wait(1500);
   shape(); love.classList.add('on'); await wait(2600);
   love.classList.remove('on'); bits.forEach(b => b.style.transitionDelay = '0ms'); scatter(320); await wait(500);
   $('gdev').classList.add('on'); await wait(2800);
   document.body.classList.remove('shut'); main.inert = $('ui').inert = false; gate.classList.add('gone'); gate.inert = true; main.focus({preventScroll: true});
 };
-// दिल को नीचे खींचें, या बस छू दें
-let y0 = null;
-pull.onpointerdown = e => { y0 = e.clientY; pull.setPointerCapture(e.pointerId); };
-pull.onpointermove = e => { if (y0 === null || opened) return; const d = Math.max(0, Math.min(64, e.clientY - y0)); pull.style.transform = `translateY(${d}px)`; if (d > 44) done(); };
-const done = () => { y0 = null; pull.style.transition = 'transform .5s cubic-bezier(.3,2,.5,1)'; pull.style.transform = ''; open(); };
-pull.onpointerup = pull.onpointercancel = () => { if (y0 !== null) { y0 = null; pull.style.transform = ''; } };
-pull.onclick = () => { if (!opened) done(); };
+// झूला: अपने आप हल्का झूलता है; छूने या उँगली से धकेलने पर ज़ोर से झूलकर निमंत्रण खोलता है
+const IDLE = 1.3, BIG = 5.5;
+let amp = IDLE, goal = IDLE, phase = 0, held = null, last = 0;
+const sway = now => {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  phase += dt * 2.3; amp += (goal - amp) * Math.min(1, dt * 1.8);
+  push.style.transform = `rotate(${(held ?? amp * Math.sin(phase)).toFixed(3)}deg)`;
+  if (!gate.inert) requestAnimationFrame(sway);
+};
+if (!calm) requestAnimationFrame(sway);
+const swing = () => { goal = BIG; setTimeout(() => goal = 2.4, 3600); open(); };
+let x0 = null;
+push.onpointerdown = e => { if (opened) return; x0 = e.clientX; push.setPointerCapture(e.pointerId); };
+push.onpointermove = e => { if (x0 === null || Math.abs(e.clientX - x0) < 6) return; held = Math.max(-BIG, Math.min(BIG, (x0 - e.clientX) / push.offsetWidth * 30)); };
+const release = () => { if (x0 === null) return; x0 = null; if (held !== null) { amp = Math.abs(held); phase = held < 0 ? -Math.PI / 2 : Math.PI / 2; held = null; } };
+push.onpointerup = push.onpointercancel = release;
+push.onclick = () => { if (!opened) swing(); };
 
 for (let i = 0; i < 14; i++) {
   const p = document.createElement('i'), sec = 10 + Math.random() * 8; p.className = 'petal';

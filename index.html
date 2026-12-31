@@ -310,8 +310,8 @@ const tick = () => {
 };
 tick(); setInterval(tick, 1000);
 
-// संगीत: मौलिक धुन, music.wav में। फ़ाइल इसलिए कि iPhone का साइलेंट बटन इसे बंद न करे
-const sound = Object.assign(new Audio('music.wav'), {loop: true, preload: 'auto'});
+// संगीत: song.mp3 में। फ़ाइल इसलिए कि iPhone का साइलेंट बटन इसे बंद न करे
+const sound = Object.assign(new Audio('song.mp3'), {loop: true, preload: 'auto'});
 let on = false, want = true; // on = बज रहा है, want = मेहमान ने बंद नहीं किया
 const play = () => { want = true; return sound.play().catch(() => {}); };
 const stop = () => sound.pause();

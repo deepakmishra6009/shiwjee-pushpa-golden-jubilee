@@ -32,6 +32,7 @@ button{font:inherit;color:inherit}
 
 /* पहला परदा */
 #gate{position:fixed;inset:0;z-index:20;background:#fef2d8;overflow:hidden;transition:opacity 1s,visibility 1s}
+#gate{cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
 #gate.gone{opacity:0;visibility:hidden}
 #gate .stage{position:relative;width:min(100%,480px,66svh);height:100%;margin:auto}
 .title{position:absolute;inset:8svh 0 auto;transition:opacity .6s;padding:0 40px}
@@ -183,7 +184,7 @@ html[lang=en] .title h1{font-size:calc(var(--w)*.083)}
 <path d="M58 30V6M50 8h16" stroke="#cf6f69" stroke-width="0"/><circle cx="-66" cy="52" r="10" fill="#f0b63f"/><circle cx="-66" cy="48" r="3" fill="#fff0c9"/><path d="M62 58V34M62 34q-9-2-9-11M62 34q9-2 9-11M62 36V20" fill="none" stroke="#c98a12" stroke-width="4" stroke-linecap="round"/><use href="#lotus" x="-95.0" y="-63.3" width="190" height="126.7" transform="translate(0 128) rotate(0)"/></svg><p lang="hi">॥ श्री गणेशाय नमः ॥</p></div>
 <img class="dy l" src="diya.png" width="66" height="56" alt=""><img class="dy r" src="diya.png" width="66" height="56" alt="">
 <button id="push" type="button" aria-label="झूला झुलाकर निमंत्रण खोलें" data-en-label="Push the swing to open the invitation"><img src="swing.jpg" width="780" height="1440" alt="" fetchpriority="high" draggable="false"></button>
-<p class="ask"><svg viewBox="0 0 64 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7Q32 25 59 7M5 15V7h8M59 15V7h-8"/></svg><span data-en="Touch the swing">झूले को छूकर झुलाइए</span></p>
+<p class="ask"><svg viewBox="0 0 64 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7Q32 25 59 7M5 15V7h8M59 15V7h-8"/></svg><span data-en="Touch anywhere to swing">झुलाने के लिए कहीं भी छुएँ</span></p>
 <div class="lang" role="group" aria-label="भाषा / Language"><button type="button" data-lang="hi" lang="hi">हिन्दी</button><button type="button" data-lang="en" lang="en">English</button></div>
 </div>
 </div>
@@ -263,11 +264,12 @@ const sway = now => {
 if (!calm) requestAnimationFrame(sway);
 const swing = () => { goal = BIG; setTimeout(() => goal = 2.4, 3600); open(); };
 let x0 = null;
-push.onpointerdown = e => { if (opened) return; x0 = e.clientX; push.setPointerCapture(e.pointerId); };
-push.onpointermove = e => { if (x0 === null || Math.abs(e.clientX - x0) < 6) return; held = Math.max(-BIG, Math.min(BIG, (x0 - e.clientX) / push.offsetWidth * 30)); };
+// पूरी स्क्रीन पर कहीं भी छुएँ; केवल भाषा के बटन अलग हैं
+gate.onpointerdown = e => { if (opened || e.target.closest('.lang')) return; x0 = e.clientX; gate.setPointerCapture(e.pointerId); };
+gate.onpointermove = e => { if (x0 === null || Math.abs(e.clientX - x0) < 6) return; held = Math.max(-BIG, Math.min(BIG, (x0 - e.clientX) / push.offsetWidth * 30)); };
 const release = () => { if (x0 === null) return; x0 = null; if (held !== null) { amp = Math.abs(held); phase = held < 0 ? -Math.PI / 2 : Math.PI / 2; held = null; } };
-push.onpointerup = push.onpointercancel = release;
-push.onclick = () => { if (!opened) swing(); };
+gate.onpointerup = gate.onpointercancel = release;
+gate.onclick = e => { if (!opened && !e.target.closest('.lang')) swing(); };
 
 for (let i = 0; i < 14; i++) {
   const p = document.createElement('i'), sec = 10 + Math.random() * 8; p.className = 'petal';
